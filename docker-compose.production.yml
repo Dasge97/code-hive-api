@@ -1,0 +1,24 @@
+services:
+  codehive-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        CODEHIVE_UID: ${HOST_UID:-1000}
+        CODEHIVE_GID: ${HOST_GID:-1000}
+    image: codehive-api:latest
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3001}:3000"
+    volumes:
+      - ${HOST_CODEHIVE_ROOT:-/srv/codehive-data}:/home/codehive/codehive
+      - ${HOST_OPENCODE_CONFIG:-/srv/opencode/config}:/home/codehive/.config/opencode
+      - ${HOST_OPENCODE_STATE:-/srv/opencode/state}:/home/codehive/.local/share/opencode
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
